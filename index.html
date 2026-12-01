@@ -3,26 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cycle & Ovulation Calendar Dashboard</title>
+  <title>LunaPulse — Cycle & Ovulation Dashboard</title>
   <style>
     :root {
-      --bg: #0b0f19;
-      --surface: #131a29;
-      --surface-alt: #1b2438;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --border: #263147;
+      --bg: #070a12;
+      --surface: #0f1523;
+      --surface-elevated: #161f33;
+      --surface-hover: #1e2942;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+
+      /* Phase Accents */
       --rose: #fb7185;
       --rose-solid: #e11d48;
-      --rose-soft: rgba(225, 29, 72, 0.16);
+      --rose-glow: rgba(225, 29, 72, 0.22);
+
       --violet: #a78bfa;
       --violet-solid: #7c3aed;
-      --violet-soft: rgba(124, 58, 237, 0.18);
+      --violet-glow: rgba(124, 58, 237, 0.25);
+
       --teal: #2dd4bf;
-      --teal-soft: rgba(13, 148, 136, 0.16);
+      --teal-glow: rgba(45, 212, 191, 0.16);
+
       --amber: #fbbf24;
-      --amber-soft: rgba(217, 119, 6, 0.18);
-      --radius: 16px;
+      --amber-glow: rgba(251, 191, 36, 0.2);
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
       color-scheme: dark;
     }
 
@@ -30,107 +40,132 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     }
 
     body {
-      background: var(--bg);
+      background: radial-gradient(circle at top right, #14182d 0%, var(--bg) 55%);
       color: var(--text);
-      padding: 16px;
+      padding: 20px 16px 48px;
+      min-height: 100vh;
       display: flex;
       justify-content: center;
-      min-height: 100vh;
     }
 
     .app {
       width: 100%;
-      max-width: 960px;
+      max-width: 1040px;
     }
 
-    /* Top Bar */
+    /* Header */
     .topbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
+      gap: 14px;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--rose-solid), var(--violet-solid));
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 16px var(--rose-glow);
     }
 
     .brand h1 {
-      font-size: 1.3rem;
+      font-size: 1.35rem;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
 
-    .badge-local {
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 99px;
-      background: var(--surface-alt);
-      color: var(--muted);
-      border: 1px solid var(--border);
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 8px var(--teal);
     }
 
     .toolbar {
       display: flex;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     button {
       cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
       color: var(--text);
-      padding: 8px 13px;
-      border-radius: 10px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
       font-size: 0.82rem;
       font-weight: 600;
-      transition: all 0.15s ease;
+      transition: all 0.16s ease;
     }
 
     button:hover {
-      background: var(--surface-alt);
-      border-color: #364563;
+      background: var(--surface-hover);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
     }
 
     .btn-primary {
-      background: var(--rose-solid);
-      color: #fff;
+      background: linear-gradient(135deg, var(--rose-solid), #be123c);
       border: none;
+      color: #fff;
+      box-shadow: 0 4px 14px var(--rose-glow);
     }
 
     .btn-primary:hover {
-      background: #be123c;
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
     }
 
-    .btn-reset {
+    .btn-danger {
       color: #fda4af;
-      border-color: rgba(225, 29, 72, 0.35);
+      border-color: rgba(244, 63, 94, 0.3);
       background: rgba(225, 29, 72, 0.12);
     }
 
-    .btn-reset:hover {
-      background: rgba(225, 29, 72, 0.22);
+    .btn-danger:hover {
+      background: rgba(225, 29, 72, 0.24);
     }
 
-    /* Layout Grid */
-    .layout {
+    /* Main Grid */
+    .dashboard-grid {
       display: grid;
-      grid-template-columns: 1fr 1.35fr;
-      gap: 18px;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
       align-items: start;
     }
 
-    @media (max-width: 820px) {
-      .layout {
+    @media (max-width: 860px) {
+      .dashboard-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -138,122 +173,202 @@
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: var(--radius-lg);
       padding: 20px;
       margin-bottom: 18px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
 
-    .section-title {
-      font-size: 0.78rem;
+    .card-header {
+      font-size: 0.76rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      margin-bottom: 12px;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    /* Form Controls */
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
+    /* Radial Cycle Ring Card */
+    .ring-widget {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: linear-gradient(145deg, var(--surface-elevated), var(--surface));
     }
 
+    .ring-wrap {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      flex-shrink: 0;
+    }
+
+    .ring-wrap svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.07);
+      stroke-width: 10;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: var(--rose);
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .ring-day {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .ring-sub {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .phase-info h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .phase-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+    }
+
+    .phase-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Controls Form */
     .form-group {
       margin-bottom: 12px;
     }
 
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
     label {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
-      color: var(--muted);
+      color: var(--text-muted);
       margin-bottom: 5px;
     }
 
     input {
       width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
       font-size: 0.9rem;
       font-weight: 600;
       color: var(--text);
-      background: var(--surface-alt);
+      background: var(--surface-elevated);
       outline: none;
     }
 
     input:focus {
       border-color: var(--rose);
-      background: #222d44;
     }
 
-    .action-row {
-      display: flex;
-      gap: 8px;
+    .btn-block {
+      width: 100%;
+      padding: 11px;
+      font-size: 0.88rem;
     }
 
-    .action-row button {
-      flex: 1;
-      padding: 10px;
-    }
-
-    /* Status Banner */
-    .status-strip {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 16px;
-      border-radius: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 0.85rem;
-      font-weight: 700;
+    /* Prediction Cards Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
       margin-bottom: 18px;
     }
 
-    /* Prediction Cards */
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    @media (max-width: 520px) {
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
-    .metric {
-      padding: 14px;
-      border-radius: 12px;
+    .metric-card {
+      padding: 15px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
       display: flex;
       flex-direction: column;
       gap: 4px;
-      border: 1px solid transparent;
     }
 
-    .metric-tag {
-      font-size: 0.7rem;
+    .metric-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
 
     .metric-val {
-      font-size: 1.02rem;
+      font-size: 1.12rem;
       font-weight: 800;
+      margin-top: 2px;
     }
 
-    .metric-note {
-      font-size: 0.74rem;
-      opacity: 0.85;
+    .metric-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
     }
 
-    .m-period { background: var(--rose-soft); color: var(--rose); border-color: rgba(251, 113, 133, 0.2); }
-    .m-ovulation { background: var(--violet-soft); color: var(--violet); border-color: rgba(167, 139, 250, 0.2); }
-    .m-fertile { background: var(--teal-soft); color: var(--teal); border-color: rgba(45, 212, 191, 0.2); }
-    .m-conceive { background: var(--amber-soft); color: var(--amber); border-color: rgba(251, 191, 36, 0.2); }
+    .m-period { border-left: 4px solid var(--rose-solid); background: linear-gradient(90deg, var(--rose-glow), var(--surface) 75%); }
+    .m-period .metric-top { color: var(--rose); }
+
+    .m-ovulation { border-left: 4px solid var(--violet-solid); background: linear-gradient(90deg, var(--violet-glow), var(--surface) 75%); }
+    .m-ovulation .metric-top { color: var(--violet); }
+
+    .m-fertile { border-left: 4px solid var(--teal); background: linear-gradient(90deg, var(--teal-glow), var(--surface) 75%); }
+    .m-fertile .metric-top { color: var(--teal); }
+
+    .m-conceive { border-left: 4px solid var(--amber); background: linear-gradient(90deg, var(--amber-glow), var(--surface) 75%); }
+    .m-conceive .metric-top { color: var(--amber); }
 
     /* Calendar */
     .cal-header {
@@ -263,8 +378,8 @@
       margin-bottom: 14px;
     }
 
-    .cal-header h2 {
-      font-size: 1.1rem;
+    .cal-header h3 {
+      font-size: 1.15rem;
       font-weight: 800;
     }
 
@@ -274,43 +389,67 @@
     }
 
     .cal-nav button {
-      padding: 6px 11px;
+      padding: 6px 12px;
+    }
+
+    /* Inline Action Bar for Selected Calendar Date (No popup confirm needed) */
+    .day-inspector {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+    }
+
+    .day-inspector-info strong {
+      color: var(--text);
+    }
+
+    .day-inspector-info span {
+      color: var(--text-muted);
+      margin-left: 6px;
     }
 
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
+      gap: 7px;
       text-align: center;
     }
 
     .cal-dow {
       font-size: 0.72rem;
       font-weight: 700;
-      color: var(--muted);
+      color: var(--text-muted);
       padding-bottom: 6px;
     }
 
     .cal-day {
       aspect-ratio: 1;
-      border-radius: 11px;
+      border-radius: 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
       position: relative;
-      background: var(--surface-alt);
+      background: var(--surface-elevated);
       border: 2px solid transparent;
-      transition: transform 0.1s, border-color 0.15s;
+      transition: transform 0.12s ease, border-color 0.15s ease;
       user-select: none;
     }
 
     .cal-day:hover:not(.empty) {
       transform: scale(1.06);
-      border-color: #64748b;
+      border-color: rgba(255, 255, 255, 0.35);
     }
 
     .cal-day.empty {
@@ -319,28 +458,34 @@
     }
 
     .cal-day.today {
-      border-color: #f8fafc;
+      box-shadow: inset 0 0 0 2px #f8fafc;
     }
 
-    /* Calendar Day States */
+    .cal-day.selected {
+      border-color: #38bdf8 !important;
+      transform: scale(1.05);
+    }
+
+    /* Calendar Day Phases */
     .cal-day.logged-period {
       background: var(--rose-solid);
       color: #fff;
+      box-shadow: 0 3px 10px var(--rose-glow);
     }
 
     .cal-day.pred-period {
-      background: var(--rose-soft);
+      background: var(--rose-glow);
       color: var(--rose);
       border: 1px dashed var(--rose);
     }
 
     .cal-day.fertile {
-      background: var(--teal-soft);
+      background: var(--teal-glow);
       color: var(--teal);
     }
 
     .cal-day.conceive {
-      background: var(--amber-soft);
+      background: var(--amber-glow);
       color: var(--amber);
       border: 1px solid rgba(251, 191, 36, 0.45);
     }
@@ -348,17 +493,26 @@
     .cal-day.ovulation {
       background: var(--violet-solid);
       color: #fff;
+      box-shadow: 0 3px 10px var(--violet-glow);
+    }
+
+    .cal-tag {
+      font-size: 0.56rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      opacity: 0.9;
+      margin-top: 1px;
     }
 
     .legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 14px;
       margin-top: 16px;
       padding-top: 14px;
       border-top: 1px solid var(--border);
       font-size: 0.76rem;
-      color: var(--muted);
+      color: var(--text-muted);
       font-weight: 600;
     }
 
@@ -368,7 +522,7 @@
       gap: 6px;
     }
 
-    .dot {
+    .swatch {
       width: 11px;
       height: 11px;
       border-radius: 4px;
@@ -380,16 +534,15 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 8px;
     }
 
     .history-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 11px;
+      padding: 6px 12px;
       border-radius: 99px;
-      background: var(--rose-soft);
+      background: var(--rose-glow);
       color: var(--rose);
       border: 1px solid rgba(251, 113, 133, 0.25);
       font-size: 0.78rem;
@@ -401,31 +554,32 @@
       border: none;
       color: inherit;
       padding: 0 2px;
-      font-size: 0.95rem;
+      font-size: 1rem;
       line-height: 1;
       opacity: 0.75;
     }
 
     .history-pill button:hover {
       opacity: 1;
-      background: transparent;
+      transform: none;
     }
 
+    /* Toast & Inline Reset Confirm */
     #toast {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
+      bottom: 22px;
+      right: 22px;
       background: #f8fafc;
-      color: #0f172a;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 0.82rem;
+      color: #090d16;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 0.84rem;
       font-weight: 700;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s;
-      z-index: 50;
+      transition: opacity 0.25s ease;
+      z-index: 100;
     }
 
     #toast.show {
@@ -436,27 +590,50 @@
 <body>
 
 <div class="app">
-  <!-- Header -->
-  <div class="topbar">
+  <!-- Top Header -->
+  <header class="topbar">
     <div class="brand">
-      <h1>Cycle Dashboard</h1>
-      <span class="badge-local">Auto-Saved Locally</span>
+      <div class="brand-icon">&#127769;</div>
+      <div>
+        <h1>LunaPulse</h1>
+        <div class="brand-sub"><span class="status-dot"></span> Private Browser Storage</div>
+      </div>
     </div>
     <div class="toolbar">
-      <button type="button" id="btnBackup">Backup</button>
-      <button type="button" id="btnRestore">Restore</button>
+      <button type="button" id="btnBackup">&#8595; Backup JSON</button>
+      <button type="button" id="btnRestore">&#8593; Restore JSON</button>
       <input type="file" id="restoreFile" accept=".json" hidden />
-      <button type="button" class="btn-reset" id="btnReset">Reset</button>
+      <button type="button" class="btn-danger" id="btnReset">Reset</button>
     </div>
-  </div>
+  </header>
 
-  <div class="layout">
-    <!-- Left Column: Controls, Predictions & Saved History -->
+  <div class="dashboard-grid">
+    <!-- Left Column: Visual Ring, Inputs & Saved History -->
     <div>
+      <!-- Cycle Progress Ring -->
+      <div class="card ring-widget">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 120 120">
+            <circle class="ring-bg" cx="60" cy="60" r="50"></circle>
+            <circle class="ring-progress" id="cycleRing" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+          </svg>
+          <div class="ring-center">
+            <span class="ring-day" id="ringDayNum">--</span>
+            <span class="ring-sub">Cycle Day</span>
+          </div>
+        </div>
+        <div class="phase-info">
+          <span class="phase-badge" id="phaseBadge" style="background:var(--rose-glow); color:var(--rose);">Menstrual</span>
+          <h2 id="countdownTitle">-- days left</h2>
+          <p class="phase-desc" id="phaseDesc">Log your last period start date to calculate your cycle phases.</p>
+        </div>
+      </div>
+
+      <!-- Cycle Settings & Log -->
       <div class="card">
-        <div class="section-title">Cycle Settings &amp; Log</div>
+        <div class="card-header">Cycle Settings &amp; Entry</div>
         <div class="form-group">
-          <label for="startDate">Period Start Date (or click any calendar day)</label>
+          <label for="startDate">Period Start Date</label>
           <input type="date" id="startDate" />
         </div>
 
@@ -471,76 +648,75 @@
           </div>
         </div>
 
-        <div class="action-row">
-          <button type="button" class="btn-primary" id="btnSaveStart">+ Save Period Start</button>
-        </div>
+        <button type="button" class="btn-primary btn-block" id="btnLogStart">+ Save Period Start Date</button>
       </div>
 
-      <!-- Status Strip -->
-      <div class="status-strip">
-        <span id="cycleDayLabel">Cycle Day: --</span>
-        <span id="countdownLabel">Next period: --</span>
-      </div>
-
-      <!-- Predictions -->
+      <!-- Continuous History -->
       <div class="card">
-        <div class="section-title">Next Cycle Predictions</div>
-        <div class="metrics-grid">
-          <div class="metric m-period">
-            <span class="metric-tag">Next Period</span>
-            <span class="metric-val" id="nextPeriodVal">--</span>
-            <span class="metric-note" id="periodSpanNote">5-day duration</span>
-          </div>
-
-          <div class="metric m-ovulation">
-            <span class="metric-tag">Ovulation Day</span>
-            <span class="metric-val" id="ovulationVal">--</span>
-            <span class="metric-note">Estimated egg release</span>
-          </div>
-
-          <div class="metric m-fertile">
-            <span class="metric-tag">Fertile Window</span>
-            <span class="metric-val" id="fertileVal">--</span>
-            <span class="metric-note">6-day fertile span</span>
-          </div>
-
-          <div class="metric m-conceive">
-            <span class="metric-tag">Best Days to Conceive</span>
-            <span class="metric-val" id="conceiveVal">--</span>
-            <span class="metric-note">Peak fertility days</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Continuous Saved Starts -->
-      <div class="card">
-        <div class="section-title">
+        <div class="card-header">
           <span>Saved Period Starts</span>
-          <span id="avgCycleBadge" style="color:var(--rose);">28d avg</span>
+          <span id="avgCycleLabel" style="color:var(--rose);">28d avg</span>
         </div>
         <div class="history-list" id="historyList"></div>
       </div>
     </div>
 
-    <!-- Right Column: Full Calendar -->
-    <div class="card">
-      <div class="cal-header">
-        <h2 id="calTitle">Month Year</h2>
-        <div class="cal-nav">
-          <button type="button" id="btnPrevMonth">&#9664;</button>
-          <button type="button" id="btnToday">Today</button>
-          <button type="button" id="btnNextMonth">&#9654;</button>
+    <!-- Right Column: Predictions & Interactive Calendar -->
+    <div>
+      <div class="metrics-grid">
+        <div class="metric-card m-period">
+          <div class="metric-top"><span>Next Period</span><span>&#128167;</span></div>
+          <div class="metric-val" id="nextPeriodVal">--</div>
+          <div class="metric-sub" id="nextPeriodSub">5-day duration</div>
+        </div>
+
+        <div class="metric-card m-ovulation">
+          <div class="metric-top"><span>Ovulation Day</span><span>&#10024;</span></div>
+          <div class="metric-val" id="ovulationVal">--</div>
+          <div class="metric-sub">Estimated egg release</div>
+        </div>
+
+        <div class="metric-card m-fertile">
+          <div class="metric-top"><span>Fertile Window</span><span>&#127807;</span></div>
+          <div class="metric-val" id="fertileVal">--</div>
+          <div class="metric-sub">6-day fertility span</div>
+        </div>
+
+        <div class="metric-card m-conceive">
+          <div class="metric-top"><span>Best Days to Conceive</span><span>&#11088;</span></div>
+          <div class="metric-val" id="conceiveVal">--</div>
+          <div class="metric-sub">Highest conception odds</div>
         </div>
       </div>
 
-      <div class="cal-grid" id="calGrid"></div>
+      <div class="card">
+        <div class="cal-header">
+          <h3 id="calMonthTitle">Month Year</h3>
+          <div class="cal-nav">
+            <button type="button" id="btnPrevMonth">&#9664;</button>
+            <button type="button" id="btnToday">Today</button>
+            <button type="button" id="btnNextMonth">&#9654;</button>
+          </div>
+        </div>
 
-      <div class="legend">
-        <div class="legend-item"><span class="dot" style="background:var(--rose-solid)"></span>Logged Period</div>
-        <div class="legend-item"><span class="dot" style="background:var(--rose-soft); border:1px dashed var(--rose)"></span>Predicted Period</div>
-        <div class="legend-item"><span class="dot" style="background:var(--teal-soft); border:1px solid rgba(45,212,191,0.4)"></span>Fertile Window</div>
-        <div class="legend-item"><span class="dot" style="background:var(--amber-soft); border:1px solid rgba(251,191,36,0.5)"></span>Best Conceive</div>
-        <div class="legend-item"><span class="dot" style="background:var(--violet-solid)"></span>Ovulation</div>
+        <!-- Inline Inspector Bar (replaces browser confirm popups) -->
+        <div class="day-inspector">
+          <div class="day-inspector-info">
+            <strong id="selectedDateLabel">Today</strong>
+            <span id="selectedDateStatus">Tap any day on the calendar</span>
+          </div>
+          <button type="button" class="btn-primary" id="btnToggleSelectedDay" style="padding:6px 12px; font-size:0.78rem;">+ Log Start</button>
+        </div>
+
+        <div class="cal-grid" id="calGrid"></div>
+
+        <div class="legend">
+          <div class="legend-item"><span class="swatch" style="background:var(--rose-solid)"></span>Logged Period</div>
+          <div class="legend-item"><span class="swatch" style="background:var(--rose-glow); border:1px dashed var(--rose)"></span>Predicted Period</div>
+          <div class="legend-item"><span class="swatch" style="background:var(--teal-glow); border:1px solid rgba(45,212,191,0.45)"></span>Fertile Window</div>
+          <div class="legend-item"><span class="swatch" style="background:var(--amber-glow); border:1px solid rgba(251,191,36,0.55)"></span>Best Conceive</div>
+          <div class="legend-item"><span class="swatch" style="background:var(--violet-solid)"></span>Ovulation</div>
+        </div>
       </div>
     </div>
   </div>
@@ -550,7 +726,7 @@
 
 <script>
 (function () {
-  const KEY = 'cycle_calendar_continuous_v2';
+  const STORAGE_KEY = 'lunapulse_tracker_v3';
   const $ = id => document.getElementById(id);
 
   let state = {
@@ -560,18 +736,24 @@
   };
 
   let viewDate = new Date();
+  let selectedISO = '';
+  let resetPending = false;
   let memoryFallback = null;
 
-  function toISO(d) {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
+  /* --- Date Utilities (Noon-anchored to prevent DST bugs) --- */
+  function toISO(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
   }
 
   function parseISO(isoStr) {
-    const parts = String(isoStr).split('-').map(Number);
-    if (parts.length !== 3 || parts.some(isNaN)) return new Date();
+    const parts = String(isoStr || '').split('-').map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
+    }
     return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
   }
 
@@ -582,9 +764,7 @@
   }
 
   function diffDays(startISO, endISO) {
-    const d1 = parseISO(startISO);
-    const d2 = parseISO(endISO);
-    return Math.round((d2 - d1) / 86400000);
+    return Math.round((parseISO(endISO) - parseISO(startISO)) / 86400000);
   }
 
   function fmtShort(d) {
@@ -595,30 +775,20 @@
     return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
-  function notify(msg) {
-    const el = $('toast');
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(el._t);
-    el._t = setTimeout(() => el.classList.remove('show'), 2200);
-  }
-
+  /* --- Storage Helpers --- */
   function readStorage() {
     try {
-      return localStorage.getItem(KEY) || memoryFallback;
+      return localStorage.getItem(STORAGE_KEY) || memoryFallback;
     } catch (e) {
       return memoryFallback;
     }
   }
 
-  function writeStorage(str) {
-    memoryFallback = str;
+  function writeStorage(val) {
+    memoryFallback = val;
     try {
-      localStorage.setItem(KEY, str);
-    } catch (e) {
-      // Fallback to in-memory if browser blocks localStorage in private/iframe mode
-    }
+      localStorage.setItem(STORAGE_KEY, val);
+    } catch (e) {}
   }
 
   function persist() {
@@ -626,88 +796,103 @@
     writeStorage(JSON.stringify(state));
   }
 
+  function notify(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  /* --- Cycle Logic --- */
   function getEffectiveCycleLength() {
     if (state.starts.length < 2) return state.cycleDays;
-    let sum = 0;
+    let total = 0;
     let count = 0;
     for (let i = 1; i < state.starts.length; i++) {
       const gap = diffDays(state.starts[i - 1], state.starts[i]);
       if (gap >= 18 && gap <= 50) {
-        sum += gap;
+        total += gap;
         count++;
       }
     }
-    return count > 0 ? Math.round(sum / count) : state.cycleDays;
+    return count > 0 ? Math.round(total / count) : state.cycleDays;
   }
 
-  function saveSettings() {
-    const rawCycle = parseInt($('cycleDays').value, 10);
-    const rawPeriod = parseInt($('periodDays').value, 10);
-    if (!isNaN(rawCycle)) state.cycleDays = Math.min(45, Math.max(20, rawCycle));
-    if (!isNaN(rawPeriod)) state.periodDays = Math.min(10, Math.max(2, rawPeriod));
-    persist();
-    render();
-  }
-
-  function logStartDate(customISO) {
-    const dateVal = customISO || $('startDate').value;
-    if (!dateVal) {
-      notify('Please pick a date first');
-      return;
-    }
-    if (!state.starts.includes(dateVal)) {
-      state.starts.push(dateVal);
+  function togglePeriodStart(iso) {
+    if (!iso) return;
+    if (state.starts.includes(iso)) {
+      if (state.starts.length <= 1) {
+        notify('At least one period start must remain');
+        return;
+      }
+      state.starts = state.starts.filter(d => d !== iso);
       persist();
+      $('startDate').value = state.starts[state.starts.length - 1];
       render();
-      notify(`Saved period start: ${fmtShort(parseISO(dateVal))}`);
+      notify(`Removed ${fmtShort(parseISO(iso))}`);
     } else {
-      notify('Date already logged');
+      state.starts.push(iso);
+      persist();
+      $('startDate').value = iso;
+      render();
+      notify(`Saved period start: ${fmtShort(parseISO(iso))}`);
     }
   }
 
-  function removeStartDate(dateVal) {
-    if (state.starts.length <= 1) {
-      notify('Keep at least one period start date');
-      return;
-    }
-    state.starts = state.starts.filter(d => d !== dateVal);
+  function updateSettings() {
+    const c = parseInt($('cycleDays').value, 10);
+    const p = parseInt($('periodDays').value, 10);
+    if (!isNaN(c)) state.cycleDays = Math.min(45, Math.max(20, c));
+    if (!isNaN(p)) state.periodDays = Math.min(10, Math.max(2, p));
     persist();
-    $('startDate').value = state.starts[state.starts.length - 1];
     render();
-    notify(`Removed ${fmtShort(parseISO(dateVal))}`);
   }
 
+  /* --- Render Dashboard --- */
   function render() {
     const effCycle = getEffectiveCycleLength();
     const pDays = state.periodDays;
     const todayISO = toISO(new Date());
 
-    $('avgCycleBadge').textContent = state.starts.length >= 2
-      ? `${effCycle}d calculated avg`
-      : `${effCycle}d setting`;
+    $('avgCycleLabel').textContent = state.starts.length >= 2
+      ? `${effCycle}d avg (from history)`
+      : `${effCycle}d cycle`;
 
-    // Render Saved History Pills
+    // History Pills
     const histEl = $('historyList');
     histEl.innerHTML = '';
-    [...state.starts].reverse().forEach(dStr => {
+    [...state.starts].reverse().forEach(iso => {
       const pill = document.createElement('div');
       pill.className = 'history-pill';
 
-      const label = document.createElement('span');
-      label.textContent = fmtFull(parseISO(dStr));
+      const txt = document.createElement('span');
+      txt.textContent = fmtFull(parseISO(iso));
+      txt.style.cursor = 'pointer';
+      txt.addEventListener('click', () => {
+        selectedISO = iso;
+        viewDate = parseISO(iso);
+        render();
+      });
 
-      const delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.title = 'Remove';
-      delBtn.textContent = '×';
-      delBtn.addEventListener('click', () => removeStartDate(dStr));
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.textContent = '×';
+      del.title = 'Remove date';
+      del.addEventListener('click', () => togglePeriodStart(iso));
 
-      pill.appendChild(label);
-      pill.appendChild(delBtn);
+      pill.appendChild(txt);
+      pill.appendChild(del);
       histEl.appendChild(pill);
     });
 
     if (state.starts.length === 0) return;
+
+    // Anchor predictions to the most recent period start on or before today (or latest start)
+    const pastOrTodayStarts = state.starts.filter(s => s <= todayISO);
+    const activeStart = pastOrTodayStarts.length > 0
+      ? pastOrTodayStarts[pastOrTodayStarts.length - 1]
+      : state.starts[state.starts.length - 1];
 
     const latestStart = state.starts[state.starts.length - 1];
     const nextStart = addDays(latestStart, effCycle);
@@ -716,50 +901,329 @@
     const fertileStart = addDays(latestStart, effCycle - 19);
     const conceiveStart = addDays(latestStart, effCycle - 16);
 
-    const currentDay = diffDays(latestStart, todayISO) + 1;
-    const daysLeft = diffDays(todayISO, toISO(nextStart));
+    // Update Radial Progress Ring & Current Phase
+    const cycleDay = diffDays(activeStart, todayISO) + 1;
+    const daysUntilNext = diffDays(todayISO, toISO(nextStart));
 
-    $('cycleDayLabel').textContent = currentDay > 0 ? `Cycle Day ${currentDay}` : 'Starts soon';
-    $('countdownLabel').textContent =
-      daysLeft === 0 ? 'Next period expected today' :
-      daysLeft > 0 ? `Next period in ${daysLeft} day${daysLeft === 1 ? '' : 's'}` :
-      `${Math.abs(daysLeft)} day${Math.abs(daysLeft) === 1 ? '' : 's'} late`;
+    $('ringDayNum').textContent = cycleDay > 0 ? cycleDay : '--';
 
+    const circumference = 314.16;
+    const progress = cycleDay > 0 ? Math.min(1, cycleDay / effCycle) : 0;
+    const ringEl = $('cycleRing');
+    ringEl.style.strokeDashoffset = circumference * (1 - progress);
+
+    const activeOvISO = toISO(addDays(activeStart, effCycle - 14));
+    const activeFertileStartISO = toISO(addDays(activeStart, effCycle - 19));
+    const activeConceiveStartISO = toISO(addDays(activeStart, effCycle - 16));
+
+    let phaseName = 'Follicular Phase';
+    let phaseColor = 'var(--teal)';
+    let phaseBg = 'var(--teal-glow)';
+    let phaseText = 'Estrogen rises as your body prepares for ovulation.';
+
+    if (cycleDay >= 1 && cycleDay <= pDays) {
+      phaseName = 'Menstrual Phase';
+      phaseColor = 'var(--rose)';
+      phaseBg = 'var(--rose-glow)';
+      phaseText = `Day ${cycleDay} of ${pDays} expected period days.`;
+    } else if (todayISO === activeOvISO) {
+      phaseName = 'Peak Ovulation';
+      phaseColor = 'var(--violet)';
+      phaseBg = 'var(--violet-glow)';
+      phaseText = 'Highest fertility window — egg release is estimated today.';
+    } else if (todayISO >= activeConceiveStartISO && todayISO <= activeOvISO) {
+      phaseName = 'Peak Conception Window';
+      phaseColor = 'var(--amber)';
+      phaseBg = 'var(--amber-glow)';
+      phaseText = 'Optimal days to conceive right before ovulation.';
+    } else if (todayISO >= activeFertileStartISO && todayISO <= activeOvISO) {
+      phaseName = 'Fertile Window';
+      phaseColor = 'var(--teal)';
+      phaseBg = 'var(--teal-glow)';
+      phaseText = 'Elevated fertility leading up to ovulation day.';
+    } else if (todayISO > activeOvISO) {
+      phaseName = 'Luteal Phase';
+      phaseColor = 'var(--violet)';
+      phaseBg = 'var(--violet-glow)';
+      phaseText = 'Post-ovulation phase leading up to your next cycle.';
+    }
+
+    ringEl.style.stroke = phaseColor;
+    const badge = $('phaseBadge');
+    badge.textContent = phaseName;
+    badge.style.color = phaseColor;
+    badge.style.background = phaseBg;
+    $('phaseDesc').textContent = phaseText;
+
+    $('countdownTitle').textContent =
+      daysUntilNext === 0 ? 'Period due today' :
+      daysUntilNext > 0 ? `${daysUntilNext} day${daysUntilNext === 1 ? '' : 's'} until period` :
+      `${Math.abs(daysUntilNext)} day${Math.abs(daysUntilNext) === 1 ? '' : 's'} late`;
+
+    // Prediction Cards
     $('nextPeriodVal').textContent = `${fmtShort(nextStart)} – ${fmtShort(nextEnd)}`;
-    $('periodSpanNote').textContent = `${pDays}-day duration • ${effCycle}-day cycle`;
+    $('nextPeriodSub').textContent = `${pDays}-day span • ${effCycle}-day cycle`;
     $('ovulationVal').textContent = fmtFull(ovulation);
     $('fertileVal').textContent = `${fmtShort(fertileStart)} – ${fmtShort(ovulation)}`;
     $('conceiveVal').textContent = `${fmtShort(conceiveStart)} – ${fmtShort(ovulation)}`;
 
-    renderCalendar(effCycle, pDays, latestStart);
+    renderCalendar(effCycle, pDays);
   }
 
-  function renderCalendar(effCycle, pDays, latestStart) {
+  function renderCalendar(effCycle, pDays) {
     const grid = $('calGrid');
     grid.innerHTML = '';
 
     const year = viewDate.getFullYear();
     const month = viewDate.getMonth();
-    $('calTitle').textContent = viewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    $('calMonthTitle').textContent = viewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
     ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(d => {
-      const el = document.createElement('div');
-      el.className = 'cal-dow';
-      el.textContent = d;
-      grid.appendChild(el);
+      const dow = document.createElement('div');
+      dow.className = 'cal-dow';
+      dow.textContent = d;
+      grid.appendChild(dow);
     });
 
+    // Build sets across all logged cycles AND 6 projected future cycles
     const loggedSet = new Set();
     const predPeriodSet = new Set();
     const fertileSet = new Set();
     const conceiveSet = new Set();
     const ovulationSet = new Set();
 
-    state.starts.forEach(s => {
+    state.starts.forEach((s, idx) => {
       for (let i = 0; i < pDays; i++) {
         loggedSet.add(toISO(addDays(s, i)));
       }
+      // Also mark ovulation/fertile window for each historical cycle
+      const span = idx < state.starts.length - 1 ? diffDays(s, state.starts[idx + 1]) : effCycle;
+      const ovOffset = Math.max(10, span - 14);
+      ovulationSet.add(toISO(addDays(s, ovOffset)));
+      for (let f = -5; f <= 0; f++) fertileSet.add(toISO(addDays(s, ovOffset + f)));
+      for (let b = -2; b <= 0; b++) conceiveSet.add(toISO(addDays(s, ovOffset + b)));
     });
 
-    for (let c = 0; c <= 6; c++) {
-      const cycleStart = addDays(latestSta
+    const latestStart = state.starts[state.starts.length - 1];
+    for (let c = 1; c <= 6; c++) {
+      const cStart = toISO(addDays(latestStart, c * effCycle));
+      for (let i = 0; i < pDays; i++) predPeriodSet.add(toISO(addDays(cStart, i)));
+
+      const ovOffset = effCycle - 14;
+      ovulationSet.add(toISO(addDays(cStart, ovOffset)));
+      for (let f = -5; f <= 0; f++) fertileSet.add(toISO(addDays(cStart, ovOffset + f)));
+      for (let b = -2; b <= 0; b++) conceiveSet.add(toISO(addDays(cStart, ovOffset + b)));
+    }
+
+    // Update Selected Day Inspector Bar
+    if (!selectedISO) selectedISO = toISO(new Date());
+    $('selectedDateLabel').textContent = fmtFull(parseISO(selectedISO));
+
+    let dayNote = 'Regular cycle day';
+    if (state.starts.includes(selectedISO)) dayNote = 'Logged Period Start';
+    else if (loggedSet.has(selectedISO)) dayNote = 'Logged Period Day';
+    else if (ovulationSet.has(selectedISO)) dayNote = 'Peak Ovulation Day';
+    else if (conceiveSet.has(selectedISO)) dayNote = 'Best Day to Conceive';
+    else if (fertileSet.has(selectedISO)) dayNote = 'Fertile Window';
+    else if (predPeriodSet.has(selectedISO)) dayNote = 'Predicted Period';
+
+    $('selectedDateStatus').textContent = `• ${dayNote}`;
+    const toggleBtn = $('btnToggleSelectedDay');
+    if (state.starts.includes(selectedISO)) {
+      toggleBtn.textContent = 'Remove Start';
+      toggleBtn.className = 'btn-danger';
+    } else {
+      toggleBtn.textContent = '+ Set Period Start';
+      toggleBtn.className = 'btn-primary';
+    }
+
+    const firstDayIndex = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const todayISO = toISO(new Date());
+
+    for (let i = 0; i < firstDayIndex; i++) {
+      const empty = document.createElement('div');
+      empty.className = 'cal-day empty';
+      grid.appendChild(empty);
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const cell = document.createElement('div');
+      cell.className = 'cal-day';
+
+      const numSpan = document.createElement('span');
+      numSpan.textContent = day;
+      cell.appendChild(numSpan);
+
+      if (iso === todayISO) cell.classList.add('today');
+      if (iso === selectedISO) cell.classList.add('selected');
+
+      let tagText = '';
+      if (loggedSet.has(iso)) {
+        cell.classList.add('logged-period');
+        if (state.starts.includes(iso)) tagText = 'Start';
+      } else if (ovulationSet.has(iso)) {
+        cell.classList.add('ovulation');
+        tagText = 'Ov';
+      } else if (conceiveSet.has(iso)) {
+        cell.classList.add('conceive');
+      } else if (fertileSet.has(iso)) {
+        cell.classList.add('fertile');
+      } else if (predPeriodSet.has(iso)) {
+        cell.classList.add('pred-period');
+      }
+
+      if (tagText) {
+        const tag = document.createElement('span');
+        tag.className = 'cal-tag';
+        tag.textContent = tagText;
+        cell.appendChild(tag);
+      }
+
+      cell.addEventListener('click', () => {
+        selectedISO = iso;
+        $('startDate').value = iso;
+        render();
+      });
+
+      grid.appendChild(cell);
+    }
+  }
+
+  /* --- Backup / Restore / Reset --- */
+  function backupData() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `lunapulse-backup-${toISO(new Date())}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    notify('Backup JSON downloaded');
+  }
+
+  function restoreData(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        if (!parsed || !Array.isArray(parsed.starts) || parsed.starts.length === 0) {
+          throw new Error('Invalid backup');
+        }
+        state = {
+          cycleDays: Math.min(45, Math.max(20, parseInt(parsed.cycleDays, 10) || 28)),
+          periodDays: Math.min(10, Math.max(2, parseInt(parsed.periodDays, 10) || 5)),
+          starts: parsed.starts
+        };
+        $('cycleDays').value = state.cycleDays;
+        $('periodDays').value = state.periodDays;
+        selectedISO = state.starts[state.starts.length - 1];
+        $('startDate').value = selectedISO;
+        persist();
+        render();
+        notify('Backup restored successfully');
+      } catch (err) {
+        notify('Invalid backup file');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  function handleReset() {
+    const btn = $('btnReset');
+    if (!resetPending) {
+      resetPending = true;
+      btn.textContent = 'Confirm Reset?';
+      setTimeout(() => {
+        resetPending = false;
+        btn.textContent = 'Reset';
+      }, 3000);
+      return;
+    }
+    resetPending = false;
+    btn.textContent = 'Reset';
+    const todayISO = toISO(new Date());
+    state = { cycleDays: 28, periodDays: 5, starts: [todayISO] };
+    selectedISO = todayISO;
+    viewDate = new Date();
+    $('startDate').value = todayISO;
+    $('cycleDays').value = 28;
+    $('periodDays').value = 5;
+    persist();
+    render();
+    notify('All data reset to today');
+  }
+
+  /* --- Initialization --- */
+  function init() {
+    const todayISO = toISO(new Date());
+    const saved = readStorage();
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.starts)) {
+          state = {
+            cycleDays: parsed.cycleDays || 28,
+            periodDays: parsed.periodDays || 5,
+            starts: parsed.starts
+          };
+        }
+      } catch (e) {}
+    }
+
+    if (!state.starts || state.starts.length === 0) {
+      state.starts = [todayISO];
+      persist();
+    }
+
+    selectedISO = todayISO;
+    $('cycleDays').value = state.cycleDays;
+    $('periodDays').value = state.periodDays;
+    $('startDate').value = state.starts[state.starts.length - 1];
+
+    // Event Listeners
+    $('btnLogStart').addEventListener('click', () => {
+      const val = $('startDate').value;
+      if (val) {
+        selectedISO = val;
+        viewDate = parseISO(val);
+        if (!state.starts.includes(val)) togglePeriodStart(val);
+        else { render(); notify('Date already saved'); }
+      }
+    });
+
+    $('btnToggleSelectedDay').addEventListener('click', () => togglePeriodStart(selectedISO));
+    $('cycleDays').addEventListener('change', updateSettings);
+    $('periodDays').addEventListener('change', updateSettings);
+
+    $('btnPrevMonth').addEventListener('click', () => { viewDate.setMonth(viewDate.getMonth() - 1); render(); });
+    $('btnNextMonth').addEventListener('click', () => { viewDate.setMonth(viewDate.getMonth() + 1); render(); });
+    $('btnToday').addEventListener('click', () => {
+      viewDate = new Date();
+      selectedISO = toISO(new Date());
+      render();
+    });
+
+    $('btnBackup').addEventListener('click', backupData);
+    $('btnRestore').addEventListener('click', () => $('restoreFile').click());
+    $('restoreFile').addEventListener('change', restoreData);
+    $('btnReset').addEventListener('click', handleReset);
+
+    render();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
