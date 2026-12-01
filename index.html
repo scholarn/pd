@@ -305,6 +305,7 @@
       background: var(--surface-alt);
       border: 2px solid transparent;
       transition: transform 0.1s, border-color 0.15s;
+      user-select: none;
     }
 
     .cal-day:hover:not(.empty) {
@@ -395,14 +396,19 @@
       font-weight: 700;
     }
 
-    .history-pill span {
-      cursor: pointer;
+    .history-pill button {
+      background: transparent;
+      border: none;
+      color: inherit;
+      padding: 0 2px;
+      font-size: 0.95rem;
+      line-height: 1;
       opacity: 0.75;
-      font-weight: 800;
     }
 
-    .history-pill span:hover {
+    .history-pill button:hover {
       opacity: 1;
+      background: transparent;
     }
 
     #toast {
@@ -437,10 +443,10 @@
       <span class="badge-local">Auto-Saved Locally</span>
     </div>
     <div class="toolbar">
-      <button onclick="backupData()">Backup</button>
-      <button onclick="document.getElementById('restoreFile').click()">Restore</button>
-      <input type="file" id="restoreFile" accept=".json" hidden onchange="restoreData(event)" />
-      <button class="btn-reset" onclick="resetData()">Reset</button>
+      <button type="button" id="btnBackup">Backup</button>
+      <button type="button" id="btnRestore">Restore</button>
+      <input type="file" id="restoreFile" accept=".json" hidden />
+      <button type="button" class="btn-reset" id="btnReset">Reset</button>
     </div>
   </div>
 
@@ -448,7 +454,7 @@
     <!-- Left Column: Controls, Predictions & Saved History -->
     <div>
       <div class="card">
-        <div class="section-title">Cycle Settings & Log</div>
+        <div class="section-title">Cycle Settings &amp; Log</div>
         <div class="form-group">
           <label for="startDate">Period Start Date (or click any calendar day)</label>
           <input type="date" id="startDate" />
@@ -457,16 +463,16 @@
         <div class="form-row">
           <div>
             <label for="cycleDays">Cycle Length (Days)</label>
-            <input type="number" id="cycleDays" min="20" max="45" value="28" oninput="saveSettings()" />
+            <input type="number" id="cycleDays" min="20" max="45" value="28" />
           </div>
           <div>
             <label for="periodDays">Period Length (Days)</label>
-            <input type="number" id="periodDays" min="2" max="10" value="5" oninput="saveSettings()" />
+            <input type="number" id="periodDays" min="2" max="10" value="5" />
           </div>
         </div>
 
         <div class="action-row">
-          <button class="btn-primary" onclick="logStartDate()">+ Save Period Start</button>
+          <button type="button" class="btn-primary" id="btnSaveStart">+ Save Period Start</button>
         </div>
       </div>
 
@@ -521,9 +527,9 @@
       <div class="cal-header">
         <h2 id="calTitle">Month Year</h2>
         <div class="cal-nav">
-          <button onclick="shiftMonth(-1)">◀</button>
-          <button onclick="goToday()">Today</button>
-          <button onclick="shiftMonth(1)">▶</button>
+          <button type="button" id="btnPrevMonth">&#9664;</button>
+          <button type="button" id="btnToday">Today</button>
+          <button type="button" id="btnNextMonth">&#9654;</button>
         </div>
       </div>
 
@@ -543,7 +549,8 @@
 <div id="toast">Saved</div>
 
 <script>
-  const KEY = 'cycle_calendar_continuous_v1';
+(function () {
+  const KEY = 'cycle_calendar_continuous_v2';
   const $ = id => document.getElementById(id);
 
   let state = {
@@ -553,41 +560,76 @@
   };
 
   let viewDate = new Date();
+  let memoryFallback = null;
 
-  const toISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  function toISO(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function parseISO(isoStr) {
+    const parts = String(isoStr).split('-').map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return new Date();
+    return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+  }
 
   function addDays(isoStr, days) {
-    const [y, m, d] = isoStr.split('-').map(Number);
-    const dt = new Date(y, m - 1, d);
+    const dt = parseISO(isoStr);
     dt.setDate(dt.getDate() + days);
     return dt;
   }
 
   function diffDays(startISO, endISO) {
-    const [y1, m1, d1] = startISO.split('-').map(Number);
-    const [y2, m2, d2] = endISO.split('-').map(Number);
-    return Math.round((new Date(y2, m2 - 1, d2) - new Date(y1, m1 - 1, d1)) / 86400000);
+    const d1 = parseISO(startISO);
+    const d2 = parseISO(endISO);
+    return Math.round((d2 - d1) / 86400000);
   }
 
-  const fmtShort = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  const fmtFull = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  function fmtShort(d) {
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  }
+
+  function fmtFull(d) {
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
 
   function notify(msg) {
     const el = $('toast');
+    if (!el) return;
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(el._t);
     el._t = setTimeout(() => el.classList.remove('show'), 2200);
   }
 
+  function readStorage() {
+    try {
+      return localStorage.getItem(KEY) || memoryFallback;
+    } catch (e) {
+      return memoryFallback;
+    }
+  }
+
+  function writeStorage(str) {
+    memoryFallback = str;
+    try {
+      localStorage.setItem(KEY, str);
+    } catch (e) {
+      // Fallback to in-memory if browser blocks localStorage in private/iframe mode
+    }
+  }
+
   function persist() {
-    state.starts = [...new Set(state.starts)].sort();
-    localStorage.setItem(KEY, JSON.stringify(state));
+    state.starts = Array.from(new Set(state.starts)).filter(Boolean).sort();
+    writeStorage(JSON.stringify(state));
   }
 
   function getEffectiveCycleLength() {
     if (state.starts.length < 2) return state.cycleDays;
-    let sum = 0, count = 0;
+    let sum = 0;
+    let count = 0;
     for (let i = 1; i < state.starts.length; i++) {
       const gap = diffDays(state.starts[i - 1], state.starts[i]);
       if (gap >= 18 && gap <= 50) {
@@ -599,21 +641,25 @@
   }
 
   function saveSettings() {
-    state.cycleDays = Math.min(45, Math.max(20, parseInt($('cycleDays').value, 10) || 28));
-    state.periodDays = Math.min(10, Math.max(2, parseInt($('periodDays').value, 10) || 5));
+    const rawCycle = parseInt($('cycleDays').value, 10);
+    const rawPeriod = parseInt($('periodDays').value, 10);
+    if (!isNaN(rawCycle)) state.cycleDays = Math.min(45, Math.max(20, rawCycle));
+    if (!isNaN(rawPeriod)) state.periodDays = Math.min(10, Math.max(2, rawPeriod));
     persist();
     render();
   }
 
   function logStartDate(customISO) {
     const dateVal = customISO || $('startDate').value;
-    if (!dateVal) return;
-
+    if (!dateVal) {
+      notify('Please pick a date first');
+      return;
+    }
     if (!state.starts.includes(dateVal)) {
       state.starts.push(dateVal);
       persist();
       render();
-      notify(`Saved period start: ${fmtShort(addDays(dateVal, 0))}`);
+      notify(`Saved period start: ${fmtShort(parseISO(dateVal))}`);
     } else {
       notify('Date already logged');
     }
@@ -621,12 +667,14 @@
 
   function removeStartDate(dateVal) {
     if (state.starts.length <= 1) {
-      return notify('Keep at least one period start date');
+      notify('Keep at least one period start date');
+      return;
     }
     state.starts = state.starts.filter(d => d !== dateVal);
     persist();
+    $('startDate').value = state.starts[state.starts.length - 1];
     render();
-    notify(`Removed ${fmtShort(addDays(dateVal, 0))}`);
+    notify(`Removed ${fmtShort(parseISO(dateVal))}`);
   }
 
   function render() {
@@ -638,12 +686,24 @@
       ? `${effCycle}d calculated avg`
       : `${effCycle}d setting`;
 
+    // Render Saved History Pills
     const histEl = $('historyList');
     histEl.innerHTML = '';
     [...state.starts].reverse().forEach(dStr => {
       const pill = document.createElement('div');
       pill.className = 'history-pill';
-      pill.innerHTML = `${fmtFull(addDays(dStr, 0))} <span title="Remove" onclick="removeStartDate('${dStr}')">×</span>`;
+
+      const label = document.createElement('span');
+      label.textContent = fmtFull(parseISO(dStr));
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.title = 'Remove';
+      delBtn.textContent = '×';
+      delBtn.addEventListener('click', () => removeStartDate(dStr));
+
+      pill.appendChild(label);
+      pill.appendChild(delBtn);
       histEl.appendChild(pill);
     });
 
@@ -702,42 +762,4 @@
     });
 
     for (let c = 0; c <= 6; c++) {
-      const cycleStart = addDays(latestStart, c * effCycle);
-      const cycleStartISO = toISO(cycleStart);
-
-      if (c > 0) {
-        for (let i = 0; i < pDays; i++) {
-          predPeriodSet.add(toISO(addDays(cycleStartISO, i)));
-        }
-      }
-
-      const ovDate = addDays(cycleStartISO, effCycle - 14);
-      ovulationSet.add(toISO(ovDate));
-
-      for (let f = -5; f <= 0; f++) {
-        fertileSet.add(toISO(addDays(cycleStartISO, effCycle - 14 + f)));
-      }
-      for (let b = -2; b <= 0; b++) {
-        conceiveSet.add(toISO(addDays(cycleStartISO, effCycle - 14 + b)));
-      }
-    }
-
-    const firstDay = new Date(year, month, 1).getDay();
-    const totalDays = new Date(year, month + 1, 0).getDate();
-    const todayISO = toISO(new Date());
-
-    for (let i = 0; i < firstDay; i++) {
-      const empty = document.createElement('div');
-      empty.className = 'cal-day empty';
-      grid.appendChild(empty);
-    }
-
-    for (let d = 1; d <= totalDays; d++) {
-      const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      const cell = document.createElement('div');
-      cell.className = 'cal-day';
-      cell.textContent = d;
-
-      if (iso === todayISO) cell.classList.add('today');
-
-      if (loggedSet.has(iso)) cell.classList.add('logged-period'
+      const cycleStart = addDays(latestSta
