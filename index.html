@@ -6,20 +6,24 @@
   <title>Cycle & Ovulation Calendar Dashboard</title>
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --rose: #e11d48;
-      --rose-soft: #ffe4e6;
-      --violet: #7c3aed;
-      --violet-soft: #ede9fe;
-      --teal: #0d9488;
-      --teal-soft: #ccfbf1;
-      --amber: #d97706;
-      --amber-soft: #fef3c7;
+      --bg: #0b0f19;
+      --surface: #131a29;
+      --surface-alt: #1b2438;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #263147;
+      --rose: #fb7185;
+      --rose-solid: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.16);
+      --violet: #a78bfa;
+      --violet-solid: #7c3aed;
+      --violet-soft: rgba(124, 58, 237, 0.18);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(13, 148, 136, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(217, 119, 6, 0.18);
       --radius: 16px;
+      color-scheme: dark;
     }
 
     * {
@@ -70,8 +74,9 @@
       font-weight: 600;
       padding: 4px 10px;
       border-radius: 99px;
-      background: #e2e8f0;
-      color: #334155;
+      background: var(--surface-alt);
+      color: var(--muted);
+      border: 1px solid var(--border);
     }
 
     .toolbar {
@@ -92,11 +97,12 @@
     }
 
     button:hover {
-      background: #f1f5f9;
+      background: var(--surface-alt);
+      border-color: #364563;
     }
 
     .btn-primary {
-      background: var(--rose);
+      background: var(--rose-solid);
       color: #fff;
       border: none;
     }
@@ -106,13 +112,13 @@
     }
 
     .btn-reset {
-      color: #dc2626;
-      border-color: #fecaca;
-      background: #fef2f2;
+      color: #fda4af;
+      border-color: rgba(225, 29, 72, 0.35);
+      background: rgba(225, 29, 72, 0.12);
     }
 
     .btn-reset:hover {
-      background: #fee2e2;
+      background: rgba(225, 29, 72, 0.22);
     }
 
     /* Layout Grid */
@@ -135,7 +141,7 @@
       border-radius: var(--radius);
       padding: 20px;
       margin-bottom: 18px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
 
     .section-title {
@@ -178,13 +184,13 @@
       font-size: 0.9rem;
       font-weight: 600;
       color: var(--text);
-      background: #f8fafc;
+      background: var(--surface-alt);
       outline: none;
     }
 
     input:focus {
       border-color: var(--rose);
-      background: #ffffff;
+      background: #222d44;
     }
 
     .action-row {
@@ -204,7 +210,8 @@
       align-items: center;
       padding: 12px 16px;
       border-radius: 12px;
-      background: #f1f5f9;
+      background: var(--surface);
+      border: 1px solid var(--border);
       font-size: 0.85rem;
       font-weight: 700;
       margin-bottom: 18px;
@@ -223,6 +230,7 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+      border: 1px solid transparent;
     }
 
     .metric-tag {
@@ -242,10 +250,10 @@
       opacity: 0.85;
     }
 
-    .m-period { background: var(--rose-soft); color: var(--rose); }
-    .m-ovulation { background: var(--violet-soft); color: var(--violet); }
-    .m-fertile { background: var(--teal-soft); color: var(--teal); }
-    .m-conceive { background: var(--amber-soft); color: var(--amber); }
+    .m-period { background: var(--rose-soft); color: var(--rose); border-color: rgba(251, 113, 133, 0.2); }
+    .m-ovulation { background: var(--violet-soft); color: var(--violet); border-color: rgba(167, 139, 250, 0.2); }
+    .m-fertile { background: var(--teal-soft); color: var(--teal); border-color: rgba(45, 212, 191, 0.2); }
+    .m-conceive { background: var(--amber-soft); color: var(--amber); border-color: rgba(251, 191, 36, 0.2); }
 
     /* Calendar */
     .cal-header {
@@ -294,26 +302,28 @@
       font-weight: 700;
       cursor: pointer;
       position: relative;
+      background: var(--surface-alt);
       border: 2px solid transparent;
-      transition: transform 0.1s;
+      transition: transform 0.1s, border-color 0.15s;
     }
 
     .cal-day:hover:not(.empty) {
       transform: scale(1.06);
-      border-color: #94a3b8;
+      border-color: #64748b;
     }
 
     .cal-day.empty {
+      background: transparent;
       cursor: default;
     }
 
     .cal-day.today {
-      border-color: var(--text);
+      border-color: #f8fafc;
     }
 
     /* Calendar Day States */
     .cal-day.logged-period {
-      background: var(--rose);
+      background: var(--rose-solid);
       color: #fff;
     }
 
@@ -331,11 +341,11 @@
     .cal-day.conceive {
       background: var(--amber-soft);
       color: var(--amber);
-      border: 1px solid #fcd34d;
+      border: 1px solid rgba(251, 191, 36, 0.45);
     }
 
     .cal-day.ovulation {
-      background: var(--violet);
+      background: var(--violet-solid);
       color: #fff;
     }
 
@@ -380,6 +390,7 @@
       border-radius: 99px;
       background: var(--rose-soft);
       color: var(--rose);
+      border: 1px solid rgba(251, 113, 133, 0.25);
       font-size: 0.78rem;
       font-weight: 700;
     }
@@ -398,12 +409,13 @@
       position: fixed;
       bottom: 20px;
       right: 20px;
-      background: #0f172a;
-      color: #fff;
+      background: #f8fafc;
+      color: #0f172a;
       padding: 10px 16px;
       border-radius: 10px;
       font-size: 0.82rem;
-      font-weight: 600;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s;
@@ -518,11 +530,11 @@
       <div class="cal-grid" id="calGrid"></div>
 
       <div class="legend">
-        <div class="legend-item"><span class="dot" style="background:var(--rose)"></span>Logged Period</div>
+        <div class="legend-item"><span class="dot" style="background:var(--rose-solid)"></span>Logged Period</div>
         <div class="legend-item"><span class="dot" style="background:var(--rose-soft); border:1px dashed var(--rose)"></span>Predicted Period</div>
-        <div class="legend-item"><span class="dot" style="background:var(--teal-soft)"></span>Fertile Window</div>
-        <div class="legend-item"><span class="dot" style="background:var(--amber-soft); border:1px solid #fcd34d"></span>Best Conceive</div>
-        <div class="legend-item"><span class="dot" style="background:var(--violet)"></span>Ovulation</div>
+        <div class="legend-item"><span class="dot" style="background:var(--teal-soft); border:1px solid rgba(45,212,191,0.4)"></span>Fertile Window</div>
+        <div class="legend-item"><span class="dot" style="background:var(--amber-soft); border:1px solid rgba(251,191,36,0.5)"></span>Best Conceive</div>
+        <div class="legend-item"><span class="dot" style="background:var(--violet-solid)"></span>Ovulation</div>
       </div>
     </div>
   </div>
@@ -537,7 +549,7 @@
   let state = {
     cycleDays: 28,
     periodDays: 5,
-    starts: [] // Continuous sorted array of YYYY-MM-DD period start dates
+    starts: []
   };
 
   let viewDate = new Date();
@@ -573,7 +585,6 @@
     localStorage.setItem(KEY, JSON.stringify(state));
   }
 
-  // Calculate effective cycle length (blends user setting with real history if >=2 logs exist)
   function getEffectiveCycleLength() {
     if (state.starts.length < 2) return state.cycleDays;
     let sum = 0, count = 0;
@@ -627,7 +638,6 @@
       ? `${effCycle}d calculated avg`
       : `${effCycle}d setting`;
 
-    // Render Saved History Pills
     const histEl = $('historyList');
     histEl.innerHTML = '';
     [...state.starts].reverse().forEach(dStr => {
@@ -646,7 +656,6 @@
     const fertileStart = addDays(latestStart, effCycle - 19);
     const conceiveStart = addDays(latestStart, effCycle - 16);
 
-    // Status Strip
     const currentDay = diffDays(latestStart, todayISO) + 1;
     const daysLeft = diffDays(todayISO, toISO(nextStart));
 
@@ -656,7 +665,6 @@
       daysLeft > 0 ? `Next period in ${daysLeft} day${daysLeft === 1 ? '' : 's'}` :
       `${Math.abs(daysLeft)} day${Math.abs(daysLeft) === 1 ? '' : 's'} late`;
 
-    // Prediction Cards
     $('nextPeriodVal').textContent = `${fmtShort(nextStart)} – ${fmtShort(nextEnd)}`;
     $('periodSpanNote').textContent = `${pDays}-day duration • ${effCycle}-day cycle`;
     $('ovulationVal').textContent = fmtFull(ovulation);
@@ -681,7 +689,6 @@
       grid.appendChild(el);
     });
 
-    // Build lookup sets for all logged periods and future 6 cycles
     const loggedSet = new Set();
     const predPeriodSet = new Set();
     const fertileSet = new Set();
@@ -694,7 +701,6 @@
       }
     });
 
-    // Project 6 future cycles after latestStart (plus current cycle's fertile/ovulation)
     for (let c = 0; c <= 6; c++) {
       const cycleStart = addDays(latestStart, c * effCycle);
       const cycleStartISO = toISO(cycleStart);
@@ -734,103 +740,4 @@
 
       if (iso === todayISO) cell.classList.add('today');
 
-      if (loggedSet.has(iso)) cell.classList.add('logged-period');
-      else if (ovulationSet.has(iso)) cell.classList.add('ovulation');
-      else if (conceiveSet.has(iso)) cell.classList.add('conceive');
-      else if (fertileSet.has(iso)) cell.classList.add('fertile');
-      else if (predPeriodSet.has(iso)) cell.classList.add('pred-period');
-
-      // Clicking any calendar day sets it in the input and logs it if confirmed
-      cell.onclick = () => {
-        $('startDate').value = iso;
-        if (state.starts.includes(iso)) {
-          if (confirm(`Remove logged period start on ${fmtFull(addDays(iso, 0))}?`)) {
-            removeStartDate(iso);
-          }
-        } else if (confirm(`Log ${fmtFull(addDays(iso, 0))} as a new period start date?`)) {
-          logStartDate(iso);
-        }
-      };
-
-      grid.appendChild(cell);
-    }
-  }
-
-  function shiftMonth(delta) {
-    viewDate.setMonth(viewDate.getMonth() + delta);
-    render();
-  }
-
-  function goToday() {
-    viewDate = new Date();
-    render();
-  }
-
-  function backupData() {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-    a.download = `cycle-calendar-backup-${toISO(new Date())}.json`;
-    a.click();
-    notify('Backup downloaded');
-  }
-
-  function restoreData(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      try {
-        const parsed = JSON.parse(ev.target.result);
-        if (!Array.isArray(parsed.starts)) throw new Error();
-        state = {
-          cycleDays: parsed.cycleDays || 28,
-          periodDays: parsed.periodDays || 5,
-          starts: parsed.starts
-        };
-        $('cycleDays').value = state.cycleDays;
-        $('periodDays').value = state.periodDays;
-        if (state.starts.length) $('startDate').value = state.starts[state.starts.length - 1];
-        persist();
-        render();
-        notify('Backup restored');
-      } catch {
-        alert('Invalid backup JSON file');
-      }
-      e.target.value = '';
-    };
-    reader.readAsText(file);
-  }
-
-  function resetData() {
-    if (!confirm('Clear all saved period history and reset defaults?')) return;
-    const todayISO = toISO(new Date());
-    state = { cycleDays: 28, periodDays: 5, starts: [todayISO] };
-    $('startDate').value = todayISO;
-    $('cycleDays').value = 28;
-    $('periodDays').value = 5;
-    persist();
-    render();
-    notify('Data reset');
-  }
-
-  // Initialize
-  (() => {
-    const saved = localStorage.getItem(KEY);
-    const todayISO = toISO(new Date());
-    if (saved) {
-      try {
-        state = JSON.parse(saved);
-      } catch {}
-    }
-    if (!state.starts || state.starts.length === 0) {
-      state.starts = [todayISO];
-      persist();
-    }
-    $('cycleDays').value = state.cycleDays;
-    $('periodDays').value = state.periodDays;
-    $('startDate').value = state.starts[state.starts.length - 1];
-    render();
-  })();
-</script>
-</body>
-</html>
+      if (loggedSet.has(iso)) cell.classList.add('logged-period'
